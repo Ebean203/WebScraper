@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Web Scraper</title>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #242836;
+            --border: #2e3345;
+            --text: #e4e6f0;
+            --text-dim: #8b8fa3;
+            --accent: #6c5ce7;
+            --accent-hover: #7d6ff0;
+            --success: #00b894;
+            --danger: #e17055;
+            --warning: #fdcb6e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header svg {
+            width: 32px;
+            height: 32px;
+            color: var(--accent);
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        .header span {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            background: var(--surface2);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 28px 32px;
+        }
+
+        /* Controls Panel */
+        .controls {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .field select,
+        .field input {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .field select:focus,
+        .field input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn {
+            padding: 10px 28px;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        /* Status */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            min-height: 32px;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .status-text {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .status-text.error { color: var(--danger); }
+        .status-text.success { color: var(--success); }
+
+        /* Results */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .results-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background: var(--surface2);
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+        }
+
+        tbody tr {
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover {
+            background: var(--surface2);
+        }
+
+        tbody td {
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .col-asin {
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.82rem;
+            color: var(--accent);
+            white-space: nowrap;
+        }
+
+        .col-title {
+            max-width: 400px;
+            line-height: 1.4;
+        }
+
+        .col-price {
+            font-weight: 600;
+            color: var(--success);
+            white-space: nowrap;
+        }
+
+        .col-rating {
+            white-space: nowrap;
+        }
+
+        .col-reviews {
+            white-space: nowrap;
+        }
+
+        .stars {
+            color: var(--warning);
+            font-size: 0.85rem;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        /* Raw output */
+        .raw-output {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+            color: var(--text);
+        }
+
+        /* Export bar */
+        .export-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { padding: 16px 20px; }
+            .container { padding: 16px 20px; }
+            .controls-row { flex-direction: column; }
+            .field { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </svg>
+    <h1>Amazon Web Scraper</h1>
+    <span>Powered by Flyscrape</span>
+</div>
+
+<div class="container">
+    <!-- Controls -->
+    <div class="controls">
+        <div class="controls-row">
+            <div class="field">
+                <label>Script</label>
+                <select id="scriptSelect">
+                    <option value="">Loading scripts...</option>
+                </select>
+            </div>
+            <div class="field" style="flex: 2;">
+                <label>Search Keyword</label>
+                <input type="text" id="keyword" placeholder="e.g. Headphones, Laptop, Wireless Mouse..." value="Headphones">
+            </div>
+            <div class="field" style="flex: 0 0 130px;">
+                <label>Pages</label>
+                <select id="pages">
+                    <option value="1">1 page (~20)</option>
+                    <option value="2">2 pages (~40)</option>
+                    <option value="3" selected>3 pages (~60)</option>
+                    <option value="4">4 pages (~80)</option>
+                    <option value="5">5 pages (~100)</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" id="runBtn" onclick="runScraper()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Run Scraper
+            </button>
+        </div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-bar" id="statusBar"></div>
+
+    <!-- Results -->
+    <div id="resultsArea"></div>
+</div>
+
+<script>
+    const API = '';
+
+    // Load scripts on startup
+    async function loadScripts() {
+        try {
+            const res = await fetch(`${API}/api/scripts`);
+            const scripts = await res.json();
+            const sel = document.getElementById('scriptSelect');
+            sel.innerHTML = scripts
+                .map(s => `<option value="${s}">${s}</option>`)
+                .join('');
+        } catch (e) {
+            showStatus('Failed to load scripts', 'error');
+        }
+    }
+
+    function showStatus(text, type = '') {
+        const bar = document.getElementById('statusBar');
+        if (type === 'loading') {
+            bar.innerHTML = `<div class="spinner"></div><span class="status-text">${text}</span>`;
+        } else {
+            bar.innerHTML = `<span class="status-text ${type}">${text}</span>`;
+        }
+    }
+
+    function clearStatus() {
+        document.getElementById('statusBar').innerHTML = '';
+    }
+
+    async function runScraper() {
+        const script = document.getElementById('scriptSelect').value;
+        const keyword = document.getElementById('keyword').value.trim();
+        const pages = parseInt(document.getElementById('pages').value) || 3;
+        const btn = document.getElementById('runBtn');
+
+        if (!script) return showStatus('Please select a script', 'error');
+
+        btn.disabled = true;
+        showStatus(`Scraping Amazon for "${keyword || 'Headphones'}" across ${pages} page(s)... This may take up to ${pages * 1.5} minutes.`, 'loading');
+        document.getElementById('resultsArea').innerHTML = '';
+
+        const startTime = Date.now();
+
+        try {
+            const res = await fetch(`${API}/api/run`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ script, keyword: keyword || '', pages }),
+            });
+
+            const json = await res.json();
+            const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+
+            if (!res.ok) {
+                showStatus(`Error: ${json.error} — ${json.details || ''}`, 'error');
+                if (json.stdout) {
+                    document.getElementById('resultsArea').innerHTML =
+                        `<div class="raw-output">${escapeHtml(json.stdout)}</div>`;
+                }
+                return;
+            }
+
+            if (json.raw) {
+                showStatus(`Completed in ${elapsed}s (raw output)`, 'success');
+                document.getElementById('resultsArea').innerHTML =
+                    `<div class="raw-output">${escapeHtml(json.raw)}</div>`;
+                return;
+            }
+
+            // Parse structured data
+            const resultPages = json.data;
+            let allListings = [];
+
+            if (Array.isArray(resultPages)) {
+                resultPages.forEach(page => {
+                    if (page.data && Array.isArray(page.data.listings)) {
+                        allListings = allListings.concat(page.data.listings);
+                    }
+                });
+            }
+
+            // Filter out empty entries
+            allListings = allListings.filter(l => l.asin && l.title);
+
+            showStatus(`Found ${allListings.length} products in ${elapsed}s`, 'success');
+            renderResults(allListings, keyword);
+
+        } catch (e) {
+            showStatus(`Network error: ${e.message}`, 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function renderResults(listings, keyword) {
+        const area = document.getElementById('resultsArea');
+
+        if (!listings.length) {
+            area.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.172 14.828a4 4 0 005.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <h3>No results found</h3>
+                    <p>Try a different keyword or script.</p>
+                </div>`;
+            return;
+        }
+
+        // Determine columns based on data
+        const hasPrice = listings.some(l => l.price);
+        const hasReviews = listings.some(l => l.review_count);
+
+        let thead = `<th>#</th><th>ASIN</th><th>Title</th><th>Rating</th>`;
+        if (hasPrice) thead += `<th>Price</th>`;
+        if (hasReviews) thead += `<th>Reviews</th>`;
+
+        const rows = listings.map((l, i) => {
+            let row = `
+                <td>${i + 1}</td>
+                <td class="col-asin"><a href="https://www.amazon.com/dp/${l.asin}" target="_blank" style="color:inherit;text-decoration:none;">${l.asin}</a></td>
+                <td class="col-title">${escapeHtml(l.title)}</td>
+                <td class="col-rating">${formatRating(l.avg_rating)}</td>`;
+            if (hasPrice) row += `<td class="col-price">${escapeHtml(l.price || '—')}</td>`;
+            if (hasReviews) row += `<td class="col-reviews">${escapeHtml(l.review_count || '—')}</td>`;
+            return `<tr>${row}</tr>`;
+        }).join('');
+
+        area.innerHTML = `
+            <div class="results-header">
+                <h2>Results for "${escapeHtml(keyword || 'Headphones')}"</h2>
+                <span class="badge">${listings.length} items</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr>${thead}</tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
+            <div class="export-bar">
+                <button class="btn btn-secondary" onclick="exportCSV()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Export CSV
+                </button>
+                <button class="btn btn-secondary" onclick="exportJSON()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    Export JSON
+                </button>
+            </div>`;
+
+        // Store for export
+        window._lastResults = listings;
+    }
+
+    function formatRating(str) {
+        if (!str) return '<span style="color:var(--text-dim)">—</span>';
+        const match = str.match(/([\d.]+)\s*out\s*of\s*([\d.]+)/i);
+        if (match) {
+            const val = parseFloat(match[1]);
+            const full = Math.floor(val);
+            const half = val % 1 >= 0.3 ? 1 : 0;
+            const empty = 5 - full - half;
+            const stars = '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(empty);
+            return `<span class="stars">${stars}</span> <span style="color:var(--text-dim);font-size:0.82rem">${val}</span>`;
+        }
+        return escapeHtml(str);
+    }
+
+    function exportCSV() {
+        const data = window._lastResults;
+        if (!data || !data.length) return;
+
+        const keys = Object.keys(data[0]);
+        const csv = [
+            keys.join(','),
+            ...data.map(row => keys.map(k => `"${(row[k] || '').replace(/"/g, '""')}"`).join(','))
+        ].join('\n');
+
+        download(csv, 'amazon-scrape.csv', 'text/csv');
+    }
+
+    function exportJSON() {
+        const data = window._lastResults;
+        if (!data || !data.length) return;
+        download(JSON.stringify(data, null, 2), 'amazon-scrape.json', 'application/json');
+    }
+
+    function download(content, filename, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    // Init
+    loadScripts();
+
+    // Run on Enter key
+    document.getElementById('keyword').addEventListener('keydown', e => {
+        if (e.key === 'Enter') runScraper();
+    });
+</script>
+
+</body>
+</html>
