@@ -1,26 +1,149 @@
-<br />
+# Amazon Web Scraper
 
-<p align="center">
+A browser-based UI for scraping Amazon product listings by keyword, built on top of [Flyscrape](https://flyscrape.com). Search any keyword and retrieve product ASINs, titles, ratings, prices, and review counts across multiple pages — all from a clean web interface, no terminal required.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-alt.png">
-  <source media="(prefers-color-scheme: light)" srcset=".github/assets/logo.png">
-  <img width="200" src=".github/assets/logo.png">
-</picture>
+---
 
-</p>
+## Table of Contents
 
-<br />
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Running the UI](#running-the-ui)
+- [How to Use](#how-to-use)
+- [Scraper Scripts](#scraper-scripts)
+- [Exporting Results](#exporting-results)
+- [Troubleshooting](#troubleshooting)
+- [Flyscrape Reference](#flyscrape-reference)
 
-<p align="center">
-Flyscrape is a command-line web scraping tool designed for those without <br />advanced programming skills, enabling precise extraction of website data. 
-</p>
+---
 
-<br />
+## Prerequisites
 
-<p align="center">
-<a href="#installation">Installation</a> · <a href="https://flyscrape.com/docs/getting-started">Documentation</a> · <a href="https://github.com/philippta/flyscrape/releases">Releases</a>
-</p>
+Before installing, make sure you have the following:
+
+| Requirement | Version | Download |
+|---|---|---|
+| **Node.js** | v18 or higher | https://nodejs.org |
+| **Git** | Any recent version | https://git-scm.com |
+
+> **Note:** `flyscrape.exe` is already included in this repository — you do **not** need to install it separately.
+
+---
+
+## Installation
+
+### 1. Clone the Repository
+
+Open a terminal (PowerShell or Command Prompt) and run:
+
+```bash
+git clone https://github.com/Ebean203/WebScraper.git
+cd WebScraper
+```
+
+### 2. Install Node.js Dependencies
+
+```bash
+npm install
+```
+
+This installs **Express**, the web server used to serve the UI and run the scraper.
+
+### 3. Verify flyscrape.exe is Present
+
+```bash
+ls flyscrape.exe        # PowerShell
+# or
+dir flyscrape.exe       # Command Prompt
+```
+
+You should see `flyscrape.exe` listed. If it is missing, download the Windows binary from the [Flyscrape releases page](https://github.com/philippta/flyscrape/releases) and place it in the project root.
+
+---
+
+## Running the UI
+
+Start the web server:
+
+```bash
+npm start
+```
+
+You should see:
+
+```
+Webscraping UI running at http://localhost:3000
+```
+
+Then open your browser and go to:
+
+```
+http://localhost:3000
+```
+
+> To stop the server, press `Ctrl + C` in the terminal.
+
+---
+
+## How to Use
+
+1. **Select a Script** — Choose `amazon.full.js` (recommended) for full product details, or `amazon.t3.js` for a lighter scrape (title + rating only).
+
+2. **Enter a Keyword** — Type any Amazon search term, e.g. `Wireless Mouse`, `Gaming Headset`, `Mechanical Keyboard`.
+
+3. **Select Pages** — Choose how many pages to scrape (1–5). Each page returns ~20 products.
+   - 1 page ≈ 20 products (~30 seconds)
+   - 3 pages ≈ 60 products (~3–5 minutes)
+   - 5 pages ≈ 100 products (~7–10 minutes)
+
+4. **Click "Run Scraper"** — Wait for results to appear in the table below.
+
+5. **Click any ASIN** — Opens the product directly on Amazon in a new tab.
+
+> Results reflect what Amazon currently shows on page 1+ for that keyword — a mix of sponsored listings and organic rankings.
+
+---
+
+## Scraper Scripts
+
+| Script | Fields Extracted |
+|---|---|
+| `amazon.full.js` | ASIN, Title, Average Rating, Price, Review Count |
+| `amazon.t3.js` | ASIN, Title, Average Rating |
+
+Both scripts target `https://www.amazon.com/s?k=<keyword>` and use a headless browser to render JavaScript before extracting data.
+
+---
+
+## Exporting Results
+
+After a successful scrape, two export buttons appear below the results table:
+
+- **Export CSV** — Saves results as a `.csv` file, compatible with Excel and Google Sheets.
+- **Export JSON** — Saves results as a `.json` file for use in other applications.
+
+---
+
+## Troubleshooting
+
+**"Found 0 products"**
+- Amazon may have blocked the request. Wait a few minutes and try again.
+- Try a more specific keyword (e.g. `"Logitech Wireless Mouse"` instead of `"Mouse"`).
+
+**Scrape takes very long**
+- Browser mode renders each page with a headless Chromium instance — this is expected. Reduce the number of pages to speed it up.
+
+**Server won't start**
+- Make sure port `3000` is not in use. You can change the port in `server.js` by editing `const PORT = 3000;`.
+
+**flyscrape.exe not found**
+- Download the Windows binary from https://github.com/philippta/flyscrape/releases and place it in the project root folder.
+
+---
+
+## Flyscrape Reference
+
+The sections below are the original Flyscrape documentation for reference.
 
 
 ## Demo
